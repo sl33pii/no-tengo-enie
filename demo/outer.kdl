@@ -1,0 +1,15 @@
+// niri config for the OUTER nested niri of capture.sh. It only shows the inner
+// niri, full size, and passes it the keys of inject.
+hotkey-overlay { skip-at-startup; }
+xwayland-satellite { off; }
+prefer-no-csd
+animations { off; }
+screenshot-path null
+cursor { hide-after-inactive-ms 100; }
+layout {
+    gaps 0
+    focus-ring { off; }
+    border { off; }
+    default-column-width { proportion 1.0; }
+    background-color "#1d2021"
+}

@@ -1,0 +1,20 @@
+[package]
+name = "no-tengo-enie"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+description = "Mantener presionada una letra para elegir su acento (ñ, á, ¿…): input method de Wayland para niri y otros compositores con input-method-v2"
+license = "MIT"
+
+[dependencies]
+wayland-client = "0.31"
+wayland-protocols-misc = { version = "0.3", features = ["client"] }
+xkbcommon = "0.8"
+pangocairo = "0.21"
+memmap2 = "0.9"
+libc = "0.2"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+strip = true

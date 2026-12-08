@@ -1,0 +1,16 @@
+[package]
+name = "inject"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+description = "Demo helper: types a key script through a Wayland virtual keyboard"
+
+# Not part of the main crate; built only by demo/capture.sh.
+[workspace]
+
+[dependencies]
+wayland-client = "0.31"
+wayland-protocols-misc = { version = "0.3", features = ["client"] }
+xkbcommon = "0.8"
+libc = "0.2"

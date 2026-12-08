@@ -1,0 +1,19 @@
+// niri config for the INNER nested niri of capture.sh: foot and no-tengo-enie
+// run here.
+hotkey-overlay { skip-at-startup; }
+xwayland-satellite { off; }
+prefer-no-csd
+animations { off; }
+screenshot-path null
+cursor { hide-after-inactive-ms 100; }
+input {
+    keyboard { xkb { layout "us"; }; }
+}
+output "winit" { scale 2; }
+layout {
+    gaps 0
+    focus-ring { off; }
+    border { off; }
+    default-column-width { proportion 1.0; }
+    background-color "#1d2021"
+}
