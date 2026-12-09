@@ -32,9 +32,7 @@ pub mod colors {
 
 /// Fonts (Pango syntax).
 pub mod fonts {
-    /// The variant itself (ñ, á…).
     pub const CANDIDATE: &str = "Sans 15";
-    /// The small number under each variant.
     pub const HINT: &str = "Sans Bold 7";
 }
 
@@ -42,9 +40,7 @@ pub mod fonts {
 pub mod layout {
     pub const CELL_WIDTH: i32 = 34;
     pub const CELL_HEIGHT: i32 = 44;
-    /// Space between the popup border and the cells.
     pub const PADDING: i32 = 5;
-    /// Space between cells.
     pub const GAP: i32 = 3;
     pub const CORNER_RADIUS: f64 = 8.0;
     pub const CELL_CORNER_RADIUS: f64 = 5.0;

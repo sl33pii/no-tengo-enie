@@ -19,7 +19,6 @@ pub struct Modifiers {
 
 pub struct Keyboard {
     context: xkb::Context,
-    /// `None` until the first keymap arrives.
     state: Option<xkb::State>,
     modifiers: Modifiers,
 }
@@ -33,7 +32,6 @@ impl Keyboard {
         }
     }
 
-    /// Loads an XKB keymap (text format v1) from the fd sent by the compositor.
     pub fn load_keymap(&mut self, fd: OwnedFd, size: usize) -> Result<(), &'static str> {
         // SAFETY: the fd is a keymap of `size` bytes the compositor just sent us.
         let keymap = unsafe {

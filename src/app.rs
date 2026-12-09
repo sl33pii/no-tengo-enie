@@ -65,6 +65,9 @@ pub struct App {
     virtual_keyboard: VirtualKeyboard,
     popup: Popup,
     keyboard: Keyboard,
+    /// The virtual keyboard has a keymap. Before that, sending it keys or modifiers
+    /// is a protocol error.
+    has_keymap: bool,
 
     /// Only exists while a text field is active.
     grab: Option<KeyboardGrab>,
@@ -94,6 +97,7 @@ impl App {
             virtual_keyboard,
             popup,
             keyboard: Keyboard::new(),
+            has_keymap: false,
             grab: None,
             pending: PendingActivation::default(),
             serial: 0,
@@ -154,12 +158,16 @@ impl App {
     // ──────────────────────────── Keyboard events ────────────────────────────
 
     pub fn on_keymap(&mut self, format: u32, fd: OwnedFd, size: u32) {
+        // wlroots sends `no_keymap` (empty) while the seat has no keyboard yet. The
+        // virtual keyboard can't take that one: wait for a real keymap.
+        if format != wl_keyboard::KeymapFormat::XkbV1 as u32 {
+            return;
+        }
         // The virtual keyboard uses exactly the same keymap as the real one.
         self.virtual_keyboard.keymap(format, fd.as_fd(), size);
-        if format == wl_keyboard::KeymapFormat::XkbV1 as u32 {
-            if let Err(e) = self.keyboard.load_keymap(fd, size as usize) {
-                eprintln!("no-tengo-enie: {e}");
-            }
+        self.has_keymap = true;
+        if let Err(e) = self.keyboard.load_keymap(fd, size as usize) {
+            eprintln!("no-tengo-enie: {e}");
         }
     }
 
@@ -169,8 +177,10 @@ impl App {
             self.flush_held_key();
         }
         self.keyboard.set_modifiers(modifiers);
-        let m = modifiers;
-        self.virtual_keyboard.modifiers(m.depressed, m.latched, m.locked, m.group);
+        if self.has_keymap {
+            let m = modifiers;
+            self.virtual_keyboard.modifiers(m.depressed, m.latched, m.locked, m.group);
+        }
     }
 
     pub fn on_key(&mut self, time: u32, key: u32, pressed: bool) {
@@ -290,7 +300,9 @@ impl App {
     }
 
     fn forward_key(&self, time: u32, key: u32, pressed: bool) {
-        self.virtual_keyboard.key(time, key, pressed as u32);
+        if self.has_keymap {
+            self.virtual_keyboard.key(time, key, pressed as u32);
+        }
     }
 
     fn commit_text(&self, text: String) {

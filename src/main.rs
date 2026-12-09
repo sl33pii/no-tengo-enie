@@ -41,7 +41,9 @@ use wayland_client::{backend::WaylandError, Connection, EventQueue};
 use crate::app::App;
 
 fn main() -> ExitCode {
-    let Some(delay_ms) = parse_args() else { return ExitCode::SUCCESS };
+    let Some(delay_ms) = parse_args() else {
+        return ExitCode::SUCCESS;
+    };
 
     let (conn, queue, app) = match wayland::connect(Duration::from_millis(delay_ms)) {
         Ok(parts) => parts,
@@ -60,10 +62,16 @@ fn parse_args() -> Option<u64> {
     while let Some(arg) = args.next() {
         match arg.as_str() {
             "--delay" | "-d" => {
-                delay = args.next().and_then(|v| v.parse().ok()).unwrap_or(config::DEFAULT_DELAY_MS);
+                delay = args
+                    .next()
+                    .and_then(|v| v.parse().ok())
+                    .unwrap_or(config::DEFAULT_DELAY_MS);
             }
             "--help" | "-h" => {
-                println!("no-tengo-enie [--delay MS]   (default {} ms)", config::DEFAULT_DELAY_MS);
+                println!(
+                    "no-tengo-enie [--delay MS]   (default {} ms)",
+                    config::DEFAULT_DELAY_MS
+                );
                 return None;
             }
             _ => {}
@@ -80,6 +88,7 @@ fn run(conn: Connection, mut queue: EventQueue<App>, mut app: App) -> ExitCode {
         if queue.dispatch_pending(&mut app).is_err() || conn.flush().is_err() {
             return ExitCode::SUCCESS;
         }
+
         if app.is_unavailable() {
             return ExitCode::FAILURE;
         }
@@ -100,7 +109,6 @@ fn run(conn: Connection, mut queue: EventQueue<App>, mut app: App) -> ExitCode {
     }
 }
 
-/// Milliseconds until `deadline` (rounded up), or -1 = wait forever.
 fn poll_timeout_ms(deadline: Option<Instant>) -> i32 {
     match deadline {
         Some(d) => d.saturating_duration_since(Instant::now()).as_millis() as i32 + 1,
@@ -108,9 +116,12 @@ fn poll_timeout_ms(deadline: Option<Instant>) -> i32 {
     }
 }
 
-/// Waits until `fd` has data or the timeout expires. `true` if there is data.
 fn wait_readable(fd: i32, timeout_ms: i32) -> bool {
-    let mut pfd = libc::pollfd { fd, events: libc::POLLIN, revents: 0 };
+    let mut pfd = libc::pollfd {
+        fd,
+        events: libc::POLLIN,
+        revents: 0,
+    };
     // SAFETY: `pfd` is a valid pollfd for the duration of the call.
     unsafe { libc::poll(&mut pfd, 1, timeout_ms) > 0 }
 }
