@@ -1,8 +1,8 @@
 # no-tengo-enie
 
 *English:* hold a key down and pick the accented version from a popup (`n` → `ñ`, `e` → `é`,
-`?` → `¿`), like on a phone or on macOS. It's a Wayland input method, made for niri. The rest
-is in Spanish.
+`?` → `¿`), like on a phone or on macOS. It's a Wayland input method: I use it on niri, and it
+also works on sway, labwc, river, Wayfire and COSMIC. The rest is in Spanish.
 
 Mi teclado es estadounidense y no tiene `ñ`. No quería cambiar la distribución ni aprenderme la
 tecla Compose, así que armé esto: mantengo apretada la letra y elijo la variante, igual que en
@@ -10,13 +10,23 @@ el celular.
 
 ![Mantener ?, n y e](img/demo.gif)
 
-Funciona en [niri](https://github.com/YaLTeR/niri). Debería andar en cualquier compositor que
-tenga `zwp_input_method_v2` y `zwp_virtual_keyboard_v1` (sway, por ejemplo), pero solo lo probé
-en niri. En GNOME y KDE no.
+Lo uso en [niri](https://github.com/YaLTeR/niri). Necesita un compositor que tenga
+`zwp_input_method_v2` y `zwp_virtual_keyboard_v1`. Lo probé en estos, escribiendo en foot y
+eligiendo variantes con los números, las flechas y `Esc`:
 
-Aviso: el código lo escribió Claude Code a partir de lo que le fui pidiendo. Lo uso en mi
-escritorio, pero es un programa que se queda con tu teclado, así que si desconfías, léelo: son
-unas 1100 líneas en `src/`, y `src/main.rs` explica qué hace cada archivo.
+| Compositor | ¿Anda? |
+|---|---|
+| niri 26.04 | Sí |
+| sway 1.11 | Sí |
+| labwc 0.9.6 | Sí |
+| river-classic 0.3.17 | Sí |
+| COSMIC (cosmic-comp 1.12) | Sí |
+| Wayfire 0.10.1 | Sí, pero hay que activarle `enable_input_method_v2` (más abajo) |
+| cage 0.3.1, weston 15, KWin 6.8 (Plasma) | No, les falta `zwp_input_method_v2` |
+
+En GNOME tampoco. Hyprland y el river nuevo (0.4 en adelante) tienen los dos protocolos, así
+que debería andar, pero no los pude probar. Salvo niri, que es el que uso todos los días, las
+pruebas fueron en sesiones anidadas y sin pantalla, no en un escritorio de verdad.
 
 ## Cómo se usa
 
@@ -81,6 +91,18 @@ que arranque con niri, en `~/.config/niri/config.kdl`:
 spawn-at-startup "no-tengo-enie"
 ```
 
+En los demás va donde arranquen sus programas: `exec no-tengo-enie` en la config de sway,
+`no-tengo-enie &` en `~/.config/labwc/autostart`, `riverctl spawn no-tengo-enie` en el `init`
+de river. En Wayfire, además, hay que prender el protocolo en `wayfire.ini`:
+
+```ini
+[workarounds]
+enable_input_method_v2 = true
+
+[autostart]
+enie = no-tengo-enie
+```
+
 Si el teclado hace algo raro, `pkill -x no-tengo-enie` y vuelve todo a la normalidad.
 
 ## Cambiarle cosas
@@ -109,8 +131,6 @@ teclado virtual. Las que tienen variantes las retiene hasta saber si las soltast
 mantuviste, y la variante elegida la escribe con `commit_string`.
 
 Las capturas de arriba están hechas en un niri de prueba sin pantalla, no en mi escritorio.
-
-Antes se llamaba accent-hold.
 
 ## Licencia
 
