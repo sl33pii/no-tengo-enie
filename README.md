@@ -15,8 +15,8 @@ tenga `zwp_input_method_v2` y `zwp_virtual_keyboard_v1` (sway, por ejemplo), per
 en niri. En GNOME y KDE no.
 
 Aviso: el código lo escribió Claude Code a partir de lo que le fui pidiendo. Lo uso en mi
-escritorio, pero es un programa que se queda con tu teclado, así que si desconfías, léelo: es un
-solo archivo, `src/main.rs`, de unas 580 líneas.
+escritorio, pero es un programa que se queda con tu teclado, así que si desconfías, léelo: son
+unas 1100 líneas en `src/`, y `src/main.rs` explica qué hace cada archivo.
 
 ## Cómo se usa
 
@@ -87,8 +87,8 @@ Si el teclado hace algo raro, `pkill -x no-tengo-enie` y vuelve todo a la normal
 
 La única opción es `--delay MS` (por defecto 400), el tiempo que hay que mantener la tecla.
 
-Las letras, los colores y la fuente están al principio de `src/main.rs` y hay que recompilar.
-Para agregar variantes, una línea en `TABLE`:
+Las letras, los colores, la fuente y el tamaño del popup están en `src/config.rs` y hay que
+recompilar. Para agregar variantes, una línea en `ACCENTS`:
 
 ```rust
 ('l', &["ł"]),
@@ -108,8 +108,7 @@ le pide el teclado al compositor. Las teclas que no le interesan las reenvía al
 teclado virtual. Las que tienen variantes las retiene hasta saber si las soltaste o las
 mantuviste, y la variante elegida la escribe con `commit_string`.
 
-Las capturas de arriba salen de `demo/capture.sh`, que levanta un niri de prueba sin pantalla
-para no tener que sacarle fotos a mi escritorio.
+Las capturas de arriba están hechas en un niri de prueba sin pantalla, no en mi escritorio.
 
 Antes se llamaba accent-hold.
 
